@@ -14,7 +14,7 @@
   <div class="app-shell">
     <header class="topbar">
       <div class="brand"><div class="logo">MF</div><div><b>MY FITNESS</b><small>HYBRID ATHLETIC V2</small></div></div>
-      <span class="live">● ACTIVE PLAN</span>
+      <button id="accountButton" class="account-button" type="button">Zaloguj się</button>
     </header>
     <main>
       <section id="home" class="view active">
@@ -86,9 +86,22 @@
       <button class="nav" data-go="progress"><span>↗</span>Progres</button>
     </nav>
   </div>
-  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <section id="authGate" class="auth-gate" aria-modal="true" role="dialog" aria-labelledby="authTitle">
+    <div class="auth-card">
+      <div class="auth-brand"><div class="logo">MF</div><div><b>MY FITNESS</b><small>MEMBER ACCESS • PRO</small></div></div>
+      <p class="eyebrow">YOUR PERFORMANCE SPACE</p>
+      <h1 id="authTitle">Twoje konto.<br><span>Twój progres.</span></h1>
+      <p class="auth-intro">Zaloguj się lub utwórz konto, aby bezpiecznie synchronizować swoje treningi i wyniki.</p>
+      <div class="auth-tabs"><button type="button" class="auth-tab active" data-auth-tab="login">Logowanie</button><button type="button" class="auth-tab" data-auth-tab="register">Rejestracja</button></div>
+      <form id="loginForm" class="auth-form"><label>E-mail<input id="loginEmail" type="email" autocomplete="email" required placeholder="twoj@email.com"></label><label>Hasło<input id="loginPassword" type="password" autocomplete="current-password" required minlength="6" placeholder="Minimum 6 znaków"></label><button class="primary" type="submit">Zaloguj się</button><button class="auth-link" id="forgotPassword" type="button">Nie pamiętasz hasła?</button></form>
+      <form id="registerForm" class="auth-form" hidden><label>Imię<input id="registerName" type="text" autocomplete="given-name" required maxlength="60" placeholder="Jak masz na imię?"></label><label>E-mail<input id="registerEmail" type="email" autocomplete="email" required placeholder="twoj@email.com"></label><label>Hasło<input id="registerPassword" type="password" autocomplete="new-password" required minlength="8" placeholder="Minimum 8 znaków"></label><label>Powtórz hasło<input id="registerPassword2" type="password" autocomplete="new-password" required minlength="8" placeholder="Wpisz hasło ponownie"></label><button class="primary" type="submit">Utwórz konto</button></form>
+      <p id="authMessage" class="auth-message" role="status"></p>
+      <p class="auth-note">Twoje dane są prywatne i przypisane do Twojego konta.</p>
+    </div>
+  </section>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="/supabase-config.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <script src="/app.js"></script>
 </body>
 </html>
