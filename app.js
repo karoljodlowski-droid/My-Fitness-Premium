@@ -8,7 +8,7 @@ const plans=[
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const load=()=>{try{return JSON.parse(localStorage.getItem('myfitness_v1'))||{logs:{},meals:[],weights:[],history:[]}}catch{return {logs:{},meals:[],weights:[],history:[]}}};
 let db=load(),activeDay=0;
-function persist(){localStorage.setItem('myfitness_v1',JSON.stringify(db))}
+function persist(){localStorage.setItem('myfitness_v1',JSON.stringify(db));scheduleCloudSave()}
 function show(id){$$('.view').forEach(v=>v.classList.toggle('active',v.id===id));$$('.nav').forEach(b=>b.classList.toggle('active',b.dataset.go===id));if(id==='progress')renderProgress();if(id==='diet')renderMeals();window.scrollTo(0,0)}
 $$('[data-go]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.go)));
 function renderHome(){
@@ -179,3 +179,25 @@ $('#exportData').onclick=()=>{const blob=new Blob([JSON.stringify(db,null,2)],{t
 $('#clearData').onclick=()=>{if(confirm('Usunąć całą historię, pomiary i posiłki z tego urządzenia?')){db={logs:{},meals:[],weights:[],history:[]};persist();renderProgress();renderTraining();renderMeals();renderHome()}};
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
 renderHome();renderTraining();renderMeals();renderProgress();
+
+// --- Supabase: rejestracja, logowanie i synchronizacja danych konta ---
+let supabaseClient = null;
+let signedInUser = null;
+let cloudReady = false;
+let cloudSaveTimer = null;
+const authGate = $('#authGate');
+const authMessage = $('#authMessage');
+function authStatus(message, isError=false){authMessage.textContent=message||'';authMessage.classList.toggle('error',!!isError)}
+function setAuthTab(tab){$$('[data-auth-tab]').forEach(b=>b.classList.toggle('active',b.dataset.authTab===tab));$('#loginForm').hidden=tab!=='login';$('#registerForm').hidden=tab!=='register';authStatus('')}
+$$('[data-auth-tab]').forEach(b=>b.addEventListener('click',()=>setAuthTab(b.dataset.authTab)));
+function setAuthUI(user){signedInUser=user||null;authGate.hidden=!!user;$('#accountButton').textContent=user?(user.user_metadata?.full_name||user.email||'Moje konto')+' · Wyloguj':'Zaloguj się';}
+function scheduleCloudSave(){if(!signedInUser||!cloudReady||!supabaseClient)return;clearTimeout(cloudSaveTimer);cloudSaveTimer=setTimeout(saveCloudData,900)}
+async function saveCloudData(){if(!signedInUser||!cloudReady)return;const {error}=await supabaseClient.from('user_data').upsert({user_id:signedInUser.id,data:db,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)console.error('MY FITNESS cloud save:',error.message)}
+async function loadAccountData(user){cloudReady=false;const {data,error}=await supabaseClient.from('user_data').select('data').eq('user_id',user.id).maybeSingle();if(error){authStatus('Nie udało się pobrać danych konta: '+error.message,true);return false}if(data?.data){db=data.data;localStorage.setItem('myfitness_v1',JSON.stringify(db))}else{const hasLocal=!!(db&&((Object.keys(db.logs||{}).length)||(db.meals||[]).length||(db.weights||[]).length||(db.history||[]).length));if(hasLocal){if(confirm('Znaleźliśmy dane MY FITNESS zapisane na tym urządzeniu. Czy przenieść je do nowego konta?')){await saveCloudData()}else{db={logs:{},meals:[],weights:[],history:[]};localStorage.setItem('myfitness_v1',JSON.stringify(db))}}else{db={logs:{},meals:[],weights:[],history:[]};localStorage.setItem('myfitness_v1',JSON.stringify(db))}}cloudReady=true;renderHome();renderTraining();renderMeals();renderProgress();return true}
+async function handleAuthSession(session){if(!session){cloudReady=false;setAuthUI(null);return}setAuthUI(session.user);const ok=await loadAccountData(session.user);if(ok){authStatus('Zalogowano. Twoje dane są zsynchronizowane.');}}
+async function initSupabaseAuth(){const cfg={url:window.SUPABASE_URL,anonKey:window.SUPABASE_KEY};if(!cfg.url||!cfg.anonKey||cfg.url.includes('TUTAJ_')||cfg.anonKey.includes('TUTAJ_')){setAuthUI(null);authStatus('Najpierw podłącz Supabase: uzupełnij supabase-config.js zgodnie z instrukcją w pliku README.',true);return}if(!window.supabase?.createClient){authStatus('Nie udało się załadować biblioteki logowania. Odśwież stronę.',true);return}supabaseClient=window.supabase.createClient(cfg.url,cfg.anonKey);const {data:{session}}=await supabaseClient.auth.getSession();await handleAuthSession(session);supabaseClient.auth.onAuthStateChange((_event,nextSession)=>{setTimeout(()=>handleAuthSession(nextSession),0)})}
+$('#loginForm').addEventListener('submit',async e=>{e.preventDefault();if(!supabaseClient){authStatus('Najpierw skonfiguruj Supabase.',true);return}const button=e.submitter;button.disabled=true;authStatus('Logowanie…');const {data,error}=await supabaseClient.auth.signInWithPassword({email:$('#loginEmail').value.trim(),password:$('#loginPassword').value});button.disabled=false;if(error){authStatus(error.message,true);return}await handleAuthSession(data.session)});
+$('#registerForm').addEventListener('submit',async e=>{e.preventDefault();if(!supabaseClient){authStatus('Najpierw skonfiguruj Supabase.',true);return}const pass=$('#registerPassword').value;if(pass!==$('#registerPassword2').value){authStatus('Hasła nie są identyczne.',true);return}const button=e.submitter;button.disabled=true;authStatus('Tworzenie konta…');const {data,error}=await supabaseClient.auth.signUp({email:$('#registerEmail').value.trim(),password:pass,options:{data:{full_name:$('#registerName').value.trim()}}});button.disabled=false;if(error){authStatus(error.message,true);return}if(data.session){await handleAuthSession(data.session)}else{authStatus('Konto utworzone! Sprawdź skrzynkę e-mail i kliknij link potwierdzający, a następnie zaloguj się.');setAuthTab('login')}});
+$('#forgotPassword').addEventListener('click',async()=>{if(!supabaseClient){authStatus('Najpierw skonfiguruj Supabase.',true);return}const email=$('#loginEmail').value.trim();if(!email){authStatus('Wpisz najpierw swój adres e-mail.',true);return}const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:location.origin});authStatus(error?error.message:'Jeśli konto istnieje, wysłaliśmy instrukcję resetowania hasła.');});
+$('#accountButton').addEventListener('click',async()=>{if(signedInUser&&supabaseClient){if(confirm('Wylogować się z MY FITNESS?')){await supabaseClient.auth.signOut();setAuthTab('login')}}else{authGate.hidden=false}});
+initSupabaseAuth();
