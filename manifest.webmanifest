@@ -1,0 +1,9 @@
+{
+  "name": "MY FITNESS",
+  "short_name": "MY FITNESS",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0d100d",
+  "theme_color": "#0d100d",
+  "description": "Hybrid Athletic V2"
+}

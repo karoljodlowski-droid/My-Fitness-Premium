@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#09080e">
+  <meta name="description" content="MY FITNESS — Hybrid Athletic V2">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="data:,">
+  <title>MY FITNESS</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand"><div class="logo">MF</div><div><b>MY FITNESS</b><small>HYBRID ATHLETIC V2</small></div></div>
+      <span class="live">● ACTIVE PLAN</span>
+    </header>
+    <main>
+      <section id="home" class="view active">
+        <div class="hero"><p class="eyebrow">YOUR PERFORMANCE SPACE</p><h1>Buduj siłę.<br><em>Buduj formę.</em></h1><p>Trening hybrydowy, progres i odżywianie w jednym miejscu.</p><button class="primary" data-go="training">Rozpocznij trening <span>↗</span></button></div>
+        <div class="stats">
+          <article><small>CEL KALORYCZNY</small><strong>3 300 <i>kcal</i></strong><span>180 g białka • 440 g węgli • 90 g tłuszczu</span></article>
+          <article><small>PLAN TYGODNIA</small><strong>6 <i>dni</i></strong><span>Hybrid • kettlebell • power</span></article>
+        </div>
+        <div class="section-head"><div><small>TWÓJ PLAN</small><h2>Plan treningowy</h2></div><button class="text-btn" data-go="training">Zobacz całość →</button></div>
+        <div id="homeDays" class="day-cards"></div>
+      </section>
+      <section id="training" class="view">
+        <div class="section-head"><div><small>HYBRID ATHLETIC V2</small><h1>Trening</h1></div><span class="pill">6 DNI</span></div>
+        <div id="dayTabs" class="day-tabs"></div>
+        <div class="training-title"><div><small id="dayFocus"></small><h2 id="dayName"></h2></div><div id="dayProgress" class="progress-label">0/0</div></div>
+        <div class="progress-track"><div id="progressBar"></div></div>
+        <div id="exerciseList"></div>
+        <div class="save-row"><button id="finishWorkout" class="primary">Zakończ i zapisz trening</button></div>
+      </section>
+      <section id="diet" class="view">
+        <div class="section-head"><div><small>ODŻYWIANIE</small><h1>Dieta</h1></div><span class="pill">MASA</span></div>
+        <article class="calorie-card"><small>DZIENNY CEL</small><div class="calories">3 300 <span>kcal</span></div><div class="macro-grid"><div><b>180 g</b><small>BIAŁKO</small></div><div><b>440 g</b><small>WĘGLOWODANY</small></div><div><b>90 g</b><small>TŁUSZCZE</small></div></div></article>
+        <div class="section-head"><div><small>ŚLEDZENIE</small><h2>Dzisiejsze spożycie</h2></div></div>
+        <article class="scanner-card">
+          <div class="scanner-head"><div><small>SKANER PRODUKTÓW</small><h2>Dodaj produkt z kodu</h2></div><span class="scan-icon">▦</span></div>
+          <p>Zeskanuj kod kreskowy aparatem lub wpisz go ręcznie. Dane produktu pobieramy z bazy Open Food Facts.</p>
+          <div id="reader" class="barcode-reader" hidden></div>
+          <div class="scanner-actions">
+            <button type="button" id="startScan" class="primary">▦ Skanuj aparatem</button>
+            <button type="button" id="stopScan" class="secondary" hidden>Zatrzymaj aparat</button>
+          </div>
+          <form id="barcodeForm" class="barcode-form">
+            <label>Kod kreskowy EAN<input id="barcodeInput" inputmode="numeric" autocomplete="off" placeholder="Wpisz kod EAN" maxlength="14"></label>
+            <button class="secondary" type="submit">Szukaj</button>
+          </form>
+          <div id="productResult" class="product-result" aria-live="polite"></div>
+        </article>
+        <form id="mealForm" class="form-card"><label>Posiłek<input id="mealName" required placeholder="np. Owsianka z bananem"></label><div class="form-grid"><label>Kalorie<input id="mealKcal" type="number" min="0" required placeholder="650"></label><label>Białko (g)<input id="mealProtein" type="number" min="0" placeholder="35"></label></div><button class="primary">Dodaj posiłek</button></form>
+        <div id="mealSummary" class="meal-summary"></div><div id="mealList"></div>
+      </section>
+      <section id="progress" class="view">
+        <div class="section-head"><div><small>ANALIZA WYNIKÓW</small><h1>Progres</h1></div></div>
+        <form id="weightForm" class="form-card"><label>Aktualna masa ciała (kg)<input id="weightValue" type="number" step=".1" min="1" placeholder="84.0" required></label><button class="primary">Zapisz pomiar</button></form>
+        <article class="panel"><div class="panel-head"><b>Historia masy ciała</b><small>Twoje pomiary</small></div><div id="weightHistory"></div></article>
+        <article class="panel"><div class="panel-head"><b>Ostatnie treningi</b><small>Historia sesji</small></div><div id="workoutHistory"></div></article>
+        <button id="exportData" class="secondary">Eksportuj kopię danych</button>
+        <button id="clearData" class="danger">Usuń wszystkie dane lokalne</button>
+      </section>
+    </main>
+    <nav class="bottom-nav">
+      <button class="nav active" data-go="home"><span>⌂</span>Start</button>
+      <button class="nav" data-go="training"><span>◈</span>Trening</button>
+      <button class="nav" data-go="diet"><span>＋</span>Dieta</button>
+      <button class="nav" data-go="progress"><span>↗</span>Progres</button>
+    </nav>
+  </div>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
