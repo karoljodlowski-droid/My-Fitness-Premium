@@ -11,7 +11,17 @@ let db=load(),activeDay=0;
 function persist(){localStorage.setItem('myfitness_v1',JSON.stringify(db))}
 function show(id){$$('.view').forEach(v=>v.classList.toggle('active',v.id===id));$$('.nav').forEach(b=>b.classList.toggle('active',b.dataset.go===id));if(id==='progress')renderProgress();if(id==='diet')renderMeals();window.scrollTo(0,0)}
 $$('[data-go]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.go)));
-function renderHome(){$('#homeDays').innerHTML=plans.map((p,i)=>`<div class="day-card" data-day="${i}"><div class="day-num">D${i+1}</div><div><b>${p.name}</b><small>${p.focus}</small></div></div>`).join('');$$('#homeDays [data-day]').forEach(el=>el.onclick=()=>{activeDay=+el.dataset.day;show('training');renderTraining()})}
+function renderHome(){
+ const todays=db.meals.filter(m=>m.date===new Date().toDateString());
+ const kcal=todays.reduce((sum,m)=>sum+(Number(m.kcal)||0),0), protein=todays.reduce((sum,m)=>sum+(Number(m.protein)||0),0);
+ const completed=plans[activeDay].items.filter((_,i)=>db.logs[`${activeDay}-${i}`]?.done).length;
+ const pct=Math.min(100,Math.round(kcal/3300*100));
+ $('#homeCalories').textContent=kcal.toLocaleString('pl-PL');$('#homeProtein').textContent=Math.round(protein);
+ $('#homeWorkout').textContent=completed;$('#dailyPercent').textContent=`${pct}%`;
+ $('#dailyRing').style.background=`conic-gradient(from -90deg, #8b35ff 0%, #b36cff ${pct}%, #292431 ${pct}%, #292431 100%)`;
+ $('#homeDays').innerHTML=plans.map((p,i)=>`<div class="day-card" data-day="${i}"><div class="day-num">D${i+1}</div><div><b>${p.name}</b><small>${p.focus}</small></div><span class="card-chevron">›</span></div>`).join('');
+ $$('#homeDays [data-day]').forEach(el=>el.onclick=()=>{activeDay=+el.dataset.day;show('training');renderTraining();renderHome()})
+}
 function renderTraining(){
  const p=plans[activeDay];$('#dayTabs').innerHTML=plans.map((x,i)=>`<button class="${i===activeDay?'active':''}" data-day="${i}">D${i+1}</button>`).join('');
  $$('#dayTabs button').forEach(b=>b.onclick=()=>{activeDay=+b.dataset.day;renderTraining()});
@@ -22,9 +32,9 @@ function renderTraining(){
  updateDayProgress();
 }
 function updateDayProgress(){const p=plans[activeDay],done=p.items.filter((_,i)=>db.logs[`${activeDay}-${i}`]?.done).length;$('#dayProgress').textContent=`${done}/${p.items.length}`;$('#progressBar').style.width=`${100*done/p.items.length}%`}
-$('#finishWorkout').onclick=()=>{const p=plans[activeDay],done=p.items.filter((_,i)=>db.logs[`${activeDay}-${i}`]?.done).length;if(!done){alert('Najpierw oznacz wykonane ćwiczenia.');return}db.history.unshift({date:new Date().toLocaleString('pl-PL'),name:p.name,done,total:p.items.length});persist();alert('Trening zapisany w historii!');renderProgress()};
-$('#mealForm').onsubmit=e=>{e.preventDefault();db.meals.unshift({date:new Date().toDateString(),name:$('#mealName').value,kcal:+$('#mealKcal').value,protein:+$('#mealProtein').value||0});persist();e.target.reset();renderMeals()};
-function renderMeals(){const todays=db.meals.filter(m=>m.date===new Date().toDateString()),k=todays.reduce((s,m)=>s+m.kcal,0),p=todays.reduce((s,m)=>s+m.protein,0);$('#mealSummary').innerHTML=`<b>${k.toLocaleString('pl-PL')} / 3 300 kcal</b> • ${p} g białka`;$('#mealList').innerHTML=todays.map((m,i)=>`<div class="meal-row"><div>${m.name}<small>${m.kcal} kcal • ${m.protein} g białka</small></div><button data-meal="${i}">Usuń</button></div>`).join('')||'<p style="color:#99a397;font-size:12px">Nie dodano jeszcze posiłków.</p>';$$('[data-meal]').forEach(b=>b.onclick=()=>{const item=todays[+b.dataset.meal];db.meals.splice(db.meals.indexOf(item),1);persist();renderMeals()})}
+$('#finishWorkout').onclick=()=>{const p=plans[activeDay],done=p.items.filter((_,i)=>db.logs[`${activeDay}-${i}`]?.done).length;if(!done){alert('Najpierw oznacz wykonane ćwiczenia.');return}db.history.unshift({date:new Date().toLocaleString('pl-PL'),name:p.name,done,total:p.items.length});persist();alert('Trening zapisany w historii!');renderProgress();renderHome()};
+$('#mealForm').onsubmit=e=>{e.preventDefault();db.meals.unshift({date:new Date().toDateString(),name:$('#mealName').value,kcal:+$('#mealKcal').value,protein:+$('#mealProtein').value||0});persist();e.target.reset();renderMeals();renderHome()};
+function renderMeals(){const todays=db.meals.filter(m=>m.date===new Date().toDateString()),k=todays.reduce((s,m)=>s+m.kcal,0),p=todays.reduce((s,m)=>s+m.protein,0);$('#mealSummary').innerHTML=`<b>${k.toLocaleString('pl-PL')} / 3 300 kcal</b> • ${p} g białka`;$('#mealList').innerHTML=todays.map((m,i)=>`<div class="meal-row"><div>${m.name}<small>${m.kcal} kcal • ${m.protein} g białka</small></div><button data-meal="${i}">Usuń</button></div>`).join('')||'<p style="color:#99a397;font-size:12px">Nie dodano jeszcze posiłków.</p>';$$('[data-meal]').forEach(b=>b.onclick=()=>{const item=todays[+b.dataset.meal];db.meals.splice(db.meals.indexOf(item),1);persist();renderMeals();renderHome()})}
 
 // --- Skaner kodów kreskowych i baza Open Food Facts ---
 let barcodeScanner = null;
@@ -116,6 +126,7 @@ function renderFoundFood() {
     $('#barcodeInput').value = '';
     showScanMessage('Dodano produkt do dzisiejszego dziennika!');
     renderMeals();
+    renderHome();
   };
 }
 $('#barcodeForm').addEventListener('submit', e => {
@@ -165,6 +176,6 @@ $('#stopScan').addEventListener('click', stopBarcodeScanner);
 $('#weightForm').onsubmit=e=>{e.preventDefault();db.weights.unshift({date:new Date().toLocaleDateString('pl-PL'),value:+$('#weightValue').value});persist();e.target.reset();renderProgress()};
 function renderProgress(){$('#weightHistory').innerHTML=db.weights.slice(0,12).map(w=>`<div class="history-row"><span>${w.date}</span><b>${w.value.toFixed(1)} kg</b></div>`).join('')||'<small>Brak pomiarów.</small>';$('#workoutHistory').innerHTML=db.history.slice(0,12).map(w=>`<div class="history-row"><span>${w.name}<small>${w.date}</small></span><b>${w.done}/${w.total}</b></div>`).join('')||'<small>Brak zapisanych treningów.</small>'}
 $('#exportData').onclick=()=>{const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='my-fitness-backup.json';a.click();URL.revokeObjectURL(a.href)};
-$('#clearData').onclick=()=>{if(confirm('Usunąć całą historię, pomiary i posiłki z tego urządzenia?')){db={logs:{},meals:[],weights:[],history:[]};persist();renderProgress();renderTraining();renderMeals()}};
+$('#clearData').onclick=()=>{if(confirm('Usunąć całą historię, pomiary i posiłki z tego urządzenia?')){db={logs:{},meals:[],weights:[],history:[]};persist();renderProgress();renderTraining();renderMeals();renderHome()}};
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
 renderHome();renderTraining();renderMeals();renderProgress();

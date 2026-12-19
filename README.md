@@ -1,16 +1,15 @@
-# MY FITNESS — Hybrid Athletic V2
+# MY FITNESS — Premium Dashboard UI
 
-Mobilna aplikacja PWA z planem treningowym, logowaniem ciężarów, posiłkami, pomiarami masy ciała i historią.
+This update redesigns the existing MY FITNESS app toward the supplied dark/purple premium fitness-dashboard reference.
 
-## Publikacja na Vercel (bez terminala)
-1. Rozpakuj ZIP na komputerze.
-2. Wejdź na https://vercel.com i załóż konto / zaloguj się.
-3. Wejdź na https://vercel.com/new i wybierz **Deploy without Git** (jeśli ta opcja jest dostępna) lub zaimportuj projekt z GitHub.
-4. Wgraj folder projektu zgodnie z instrukcjami Vercel. Framework: Other; Build Command i Output Directory pozostaw puste / domyślne.
-5. Po wdrożeniu Vercel pokaże publiczny adres HTTPS. Otwórz go w Safari na iPhonie → Udostępnij → Dodaj do ekranu początkowego.
+## Included
+- Dark black / deep-purple visual system with neon violet and lime accents.
+- New dashboard with daily progress ring, calories, protein and workout completion.
+- Updated cards, forms, training screens, scanner and bottom navigation styling.
+- Existing training plan, local data, meal diary, barcode scanner and weight/workout history retained.
+- Service worker cache bumped to `my-fitness-v4` so the new design is loaded after deployment.
 
-## Ważne
-- Dane treningów, posiłków i pomiarów zapisują się lokalnie w przeglądarce urządzenia.
-- Nie ma jeszcze kont użytkowników ani synchronizacji między urządzeniami.
-- Eksportuj kopię danych w zakładce Progres.
-- Nie wpisuj danych wrażliwych. Hosting nie zastępuje backendu ani kopii zapasowej.
+## Deploy
+Replace the existing project files in the GitHub repository with the files in this ZIP, then wait for Vercel to deploy. Keep the same domain/origin and do not clear browser data; local app data is still stored under `myfitness_v1`.
+
+This is the visual redesign stage. Supabase authentication and cloud sync are not connected yet.

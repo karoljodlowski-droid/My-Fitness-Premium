@@ -18,12 +18,27 @@
     </header>
     <main>
       <section id="home" class="view active">
-        <div class="hero"><p class="eyebrow">YOUR PERFORMANCE SPACE</p><h1>Buduj siłę.<br><em>Buduj formę.</em></h1><p>Trening hybrydowy, progres i odżywianie w jednym miejscu.</p><button class="primary" data-go="training">Rozpocznij trening <span>↗</span></button></div>
-        <div class="stats">
-          <article><small>CEL KALORYCZNY</small><strong>3 300 <i>kcal</i></strong><span>180 g białka • 440 g węgli • 90 g tłuszczu</span></article>
-          <article><small>PLAN TYGODNIA</small><strong>6 <i>dni</i></strong><span>Hybrid • kettlebell • power</span></article>
+        <div class="welcome-row">
+          <div class="welcome-copy"><p class="eyebrow">YOUR PERFORMANCE SPACE</p><h1>Cześć! <span>Gotowy na progres?</span></h1><p>Każdy trening przybliża Cię do celu.</p></div>
+          <div class="avatar" aria-label="Profil użytkownika">MF</div>
         </div>
-        <div class="section-head"><div><small>TWÓJ PLAN</small><h2>Plan treningowy</h2></div><button class="text-btn" data-go="training">Zobacz całość →</button></div>
+        <article class="today-card">
+          <div class="today-head"><div><small>TWOJE DZISIEJSZE WYNIKI</small><h2>Dzisiejszy progres</h2></div><span class="live"><i></i> LIVE</span></div>
+          <div class="today-grid">
+            <div class="ring-wrap"><div class="progress-ring" id="dailyRing"><div><strong id="dailyPercent">0%</strong><small>CEL DNIA</small></div></div></div>
+            <div class="daily-metrics">
+              <div class="metric-line"><span class="metric-icon purple">✦</span><div><small>Kalorie</small><b><span id="homeCalories">0</span> <i>/ 3 300 kcal</i></b></div></div>
+              <div class="metric-line"><span class="metric-icon lime">ϟ</span><div><small>Białko</small><b><span id="homeProtein">0</span> <i>/ 180 g</i></b></div></div>
+              <div class="metric-line"><span class="metric-icon purple">◈</span><div><small>Trening</small><b><span id="homeWorkout">0</span> <i>ukończonych ćwiczeń</i></b></div></div>
+            </div>
+          </div>
+          <div class="today-foot"><div><small>AKTYWNY PLAN</small><b>Hybrid Athletic V2</b></div><button class="round-arrow" data-go="training" aria-label="Przejdź do treningu">↗</button></div>
+        </article>
+        <div class="quick-stats">
+          <article class="quick-card"><span class="quick-icon violet">◷</span><small>PLAN TRENINGOWY</small><strong>6 <i>dni</i></strong><span>Hybrid • kettlebell • power</span></article>
+          <article class="quick-card"><span class="quick-icon green">♡</span><small>PRIORYTET</small><strong>Hybrid</strong><span>Siła + eksplozywność</span></article>
+        </div>
+        <div class="section-head"><div><small>TWÓJ PLAN</small><h2>Plan treningowy</h2></div><button class="text-btn" data-go="training">Zobacz całość ↗</button></div>
         <div id="homeDays" class="day-cards"></div>
       </section>
       <section id="training" class="view">
