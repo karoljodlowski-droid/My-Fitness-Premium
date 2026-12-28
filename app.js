@@ -8,7 +8,16 @@ const plans=[
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const load=()=>{try{return JSON.parse(localStorage.getItem('myfitness_v1'))||{logs:{},meals:[],weights:[],history:[]}}catch{return {logs:{},meals:[],weights:[],history:[]}}};
 let db=load(),activeDay=0;
-function persist(){localStorage.setItem('myfitness_v1',JSON.stringify(db));scheduleCloudSave()}
+function persist(){
+  if(!signedInUser) return;
+
+  localStorage.setItem(
+    'myfitness_v1_' + signedInUser.id,
+    JSON.stringify(db)
+  );
+
+  scheduleCloudSave();
+}
 function show(id){$$('.view').forEach(v=>v.classList.toggle('active',v.id===id));$$('.nav').forEach(b=>b.classList.toggle('active',b.dataset.go===id));if(id==='progress')renderProgress();if(id==='diet')renderMeals();window.scrollTo(0,0)}
 $$('[data-go]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.go)));
 function renderHome(){
