@@ -202,7 +202,53 @@ $$('[data-auth-tab]').forEach(b=>b.addEventListener('click',()=>setAuthTab(b.dat
 function setAuthUI(user){signedInUser=user||null;authGate.hidden=!!user;$('#accountButton').textContent=user?(user.user_metadata?.full_name||user.email||'Moje konto')+' · Wyloguj':'Zaloguj się';}
 function scheduleCloudSave(){if(!signedInUser||!cloudReady||!supabaseClient)return;clearTimeout(cloudSaveTimer);cloudSaveTimer=setTimeout(saveCloudData,900)}
 async function saveCloudData(){if(!signedInUser||!cloudReady)return;const {error}=await supabaseClient.from('user_data').upsert({user_id:signedInUser.id,data:db,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)console.error('MY FITNESS cloud save:',error.message)}
-async function loadAccountData(user){cloudReady=false;const {data,error}=await supabaseClient.from('user_data').select('data').eq('user_id',user.id).maybeSingle();if(error){authStatus('Nie udało się pobrać danych konta: '+error.message,true);return false}if(data?.data){db=data.data;localStorage.setItem('myfitness_v1',JSON.stringify(db))}else{const hasLocal=!!(db&&((Object.keys(db.logs||{}).length)||(db.meals||[]).length||(db.weights||[]).length||(db.history||[]).length));if(hasLocal){if(confirm('Znaleźliśmy dane MY FITNESS zapisane na tym urządzeniu. Czy przenieść je do nowego konta?')){await saveCloudData()}else{db={logs:{},meals:[],weights:[],history:[]};localStorage.setItem('myfitness_v1',JSON.stringify(db))}}else{db={logs:{},meals:[],weights:[],history:[]};localStorage.setItem('myfitness_v1',JSON.stringify(db))}}cloudReady=true;renderHome();renderTraining();renderMeals();renderProgress();return true}
+
+async function loadAccountData(user) {
+  cloudReady = false;
+
+  const emptyDB = () => ({
+    logs: {},
+    meals: [],
+    weights: [],
+    history: []
+  });
+
+  const storageKey = 'myfitness_v1_' + user.id;
+
+  const { data, error } = await supabaseClient
+    .from('user_data')
+    .select('data')
+    .eq('user_id', user.id)
+    .maybeSingle();
+
+  if (error) {
+    authStatus('Nie udało się pobrać danych: ' + error.message, true);
+    return false;
+  }
+
+  if (data?.data) {
+    db = data.data;
+  } else {
+    try {
+      db = JSON.parse(localStorage.getItem(storageKey)) || emptyDB();
+    } catch {
+      db = emptyDB();
+    }
+
+    await saveCloudData();
+  }
+
+  localStorage.setItem(storageKey, JSON.stringify(db));
+
+  cloudReady = true;
+
+  renderHome();
+  renderTraining();
+  renderMeals();
+  renderProgress();
+
+  return true;
+}
 async function handleAuthSession(session){if(!session){cloudReady=false;setAuthUI(null);return}setAuthUI(session.user);const ok=await loadAccountData(session.user);if(ok){authStatus('Zalogowano. Twoje dane są zsynchronizowane.');}}
 async function initSupabaseAuth(){const cfg={url:window.SUPABASE_URL,anonKey:window.SUPABASE_KEY};if(!cfg.url||!cfg.anonKey||cfg.url.includes('TUTAJ_')||cfg.anonKey.includes('TUTAJ_')){setAuthUI(null);authStatus('Najpierw podłącz Supabase: uzupełnij supabase-config.js zgodnie z instrukcją w pliku README.',true);return}if(!window.supabase?.createClient){authStatus('Nie udało się załadować biblioteki logowania. Odśwież stronę.',true);return}supabaseClient=window.supabase.createClient(cfg.url,cfg.anonKey);const {data:{session}}=await supabaseClient.auth.getSession();await handleAuthSession(session);supabaseClient.auth.onAuthStateChange((_event,nextSession)=>{setTimeout(()=>handleAuthSession(nextSession),0)})}
 $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();if(!supabaseClient){authStatus('Najpierw skonfiguruj Supabase.',true);return}const button=e.submitter;button.disabled=true;authStatus('Logowanie…');const {data,error}=await supabaseClient.auth.signInWithPassword({email:$('#loginEmail').value.trim(),password:$('#loginPassword').value});button.disabled=false;if(error){authStatus(error.message,true);return}await handleAuthSession(data.session)});
