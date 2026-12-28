@@ -235,7 +235,9 @@ async function loadAccountData(user) {
       db = emptyDB();
     }
 
-    await saveCloudData();
+    cloudReady = true;
+await saveCloudData();
+cloudReady = false;
   }
 
   localStorage.setItem(storageKey, JSON.stringify(db));
