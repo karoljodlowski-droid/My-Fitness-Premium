@@ -29,3 +29,221 @@
   --green: #c6ff00;
   --glow: 0 0 32px #c6ff0018;
 }
+
+/* PERFORMANCE FORM — COMPLETE COLOR OVERRIDE */
+
+/* GLOBAL */
+body {
+  background: radial-gradient(ellipse at 50% -15%, #20291a 0, transparent 38%), #080a08 !important;
+  color: #f7f8f5 !important;
+}
+
+.app-shell {
+  background: linear-gradient(180deg, #0d100c 0, #080a08 42%) !important;
+}
+
+/* BRAND */
+.logo {
+  background: linear-gradient(145deg, #dfff70, #9bc900) !important;
+  color: #080a08 !important;
+  box-shadow: 0 0 24px #c6ff0030 !important;
+}
+
+.brand small,
+.auth-brand small {
+  color: #92978f !important;
+}
+
+/* HEADINGS AND ACCENTS */
+.welcome-copy .eyebrow,
+.section-head small,
+.today-head small,
+.quick-card > small,
+.auth-card .eyebrow {
+  color: #c6ff00 !important;
+}
+
+.welcome-copy h1 span,
+.auth-card h1 span {
+  color: #c6ff00 !important;
+}
+
+.avatar {
+  background: linear-gradient(145deg, #c6ff00, #526b00) !important;
+  border-color: #c6ff0060 !important;
+  color: #080a08 !important;
+  box-shadow: 0 0 24px #c6ff0025 !important;
+}
+
+/* MAIN DASHBOARD */
+.today-card {
+  border-color: #c6ff0040 !important;
+  background: radial-gradient(circle at 95% 0%, #c6ff0018, transparent 42%), linear-gradient(145deg, #1a2015, #10130f 68%) !important;
+}
+
+.today-card:after {
+  background: #c6ff0015 !important;
+}
+
+.progress-ring {
+  background: conic-gradient(#c6ff00 0deg, #c6ff00 0deg, #282e25 0deg) !important;
+  filter: drop-shadow(0 0 13px #c6ff0030) !important;
+}
+
+.progress-ring:before {
+  background: #151a12 !important;
+}
+
+.metric-icon.purple,
+.quick-icon.violet {
+  background: #c6ff0018 !important;
+  color: #c6ff00 !important;
+}
+
+.round-arrow {
+  border-color: #c6ff0066 !important;
+  background: #c6ff0018 !important;
+  color: #c6ff00 !important;
+}
+
+.quick-card,
+.day-card,
+.exercise,
+.calorie-card,
+.panel,
+.form-card,
+.scanner-card {
+  background: linear-gradient(145deg, #171c15, #10130f) !important;
+}
+
+/* WORKOUT */
+.day-card:active,
+.exercise.done {
+  border-color: #c6ff0080 !important;
+}
+
+.day-num {
+  background: #c6ff0018 !important;
+  border-color: #c6ff0040 !important;
+  color: #c6ff00 !important;
+}
+
+.day-tabs button.active {
+  background: linear-gradient(145deg, #c6ff00, #91bd00) !important;
+  color: #080a08 !important;
+  border-color: #c6ff00 !important;
+  box-shadow: 0 0 18px #c6ff0030 !important;
+}
+
+.progress-label,
+.calories span {
+  color: #c6ff00 !important;
+}
+
+.progress-track div {
+  background: linear-gradient(90deg, #91bd00, #dfff70) !important;
+  box-shadow: 0 0 10px #c6ff0040 !important;
+}
+
+.check {
+  accent-color: #c6ff00 !important;
+}
+
+/* BUTTONS AND INPUTS */
+.text-btn,
+.nav.active {
+  color: #c6ff00 !important;
+}
+
+.primary {
+  background: linear-gradient(135deg, #dfff70, #9bc900) !important;
+  color: #080a08 !important;
+  box-shadow: 0 5px 18px #c6ff0025 !important;
+}
+
+.secondary {
+  background: #191e17 !important;
+  border-color: #343d2d !important;
+}
+
+input,
+textarea {
+  background: #0c100b !important;
+  border-color: #30392a !important;
+  color: #f7f8f5 !important;
+}
+
+input:focus,
+textarea:focus {
+  border-color: #c6ff00 !important;
+  box-shadow: 0 0 0 3px #c6ff0018 !important;
+}
+
+/* NUTRITION AND SCANNER */
+.history-row b {
+  color: #c6ff00 !important;
+}
+
+.meal-row button {
+  background: #252e1b !important;
+  color: #dfff70 !important;
+}
+
+.meal-summary {
+  border-color: #c6ff0055 !important;
+  background: #c6ff0012 !important;
+}
+
+.scanner-card {
+  border-color: #52652f !important;
+}
+
+.scanner-head small,
+.scan-icon {
+  color: #c6ff00 !important;
+}
+
+.scan-message {
+  color: #dfff70 !important;
+  background: #c6ff0014 !important;
+}
+
+.product-found {
+  background: #10150e !important;
+  border-color: #52652f !important;
+}
+
+/* NAVIGATION */
+.bottom-nav {
+  background: #0d100ced !important;
+}
+
+.nav.active span {
+  filter: drop-shadow(0 0 7px #c6ff00) !important;
+}
+
+/* ACCOUNT AND LOGIN */
+.account-button {
+  border-color: #c6ff0066 !important;
+  background: #c6ff0018 !important;
+  color: #dfff70 !important;
+}
+
+.auth-gate {
+  background: radial-gradient(ellipse at 50% 0%, #29351b 0, transparent 48%), #080a08 !important;
+}
+
+.auth-card {
+  border-color: #52652f !important;
+  background: linear-gradient(145deg, #191f15f5, #0e110cf7) !important;
+}
+
+.auth-tab.active {
+  background: #29351b !important;
+  color: #dfff70 !important;
+  box-shadow: inset 0 0 0 1px #c6ff0055 !important;
+}
+
+.auth-link {
+  color: #c6ff00 !important;
+}
