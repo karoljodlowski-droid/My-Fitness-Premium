@@ -197,7 +197,55 @@ async function loadAccountData(user){cloudReady=false;const {data,error}=await s
 async function handleAuthSession(session){if(!session){cloudReady=false;setAuthUI(null);return}setAuthUI(session.user);const ok=await loadAccountData(session.user);if(ok){authStatus('Zalogowano. Twoje dane są zsynchronizowane.');}}
 async function initSupabaseAuth(){const cfg={url:window.SUPABASE_URL,anonKey:window.SUPABASE_KEY};if(!cfg.url||!cfg.anonKey||cfg.url.includes('TUTAJ_')||cfg.anonKey.includes('TUTAJ_')){setAuthUI(null);authStatus('Najpierw podłącz Supabase: uzupełnij supabase-config.js zgodnie z instrukcją w pliku README.',true);return}if(!window.supabase?.createClient){authStatus('Nie udało się załadować biblioteki logowania. Odśwież stronę.',true);return}supabaseClient=window.supabase.createClient(cfg.url,cfg.anonKey);const {data:{session}}=await supabaseClient.auth.getSession();await handleAuthSession(session);supabaseClient.auth.onAuthStateChange((_event,nextSession)=>{setTimeout(()=>handleAuthSession(nextSession),0)})}
 $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();if(!supabaseClient){authStatus('Najpierw skonfiguruj Supabase.',true);return}const button=e.submitter;button.disabled=true;authStatus('Logowanie…');const {data,error}=await supabaseClient.auth.signInWithPassword({email:$('#loginEmail').value.trim(),password:$('#loginPassword').value});button.disabled=false;if(error){authStatus(error.message,true);return}await handleAuthSession(data.session)});
-$('#registerForm').addEventListener('submit',async e=>{e.preventDefault();if(!supabaseClient){authStatus('Najpierw skonfiguruj Supabase.',true);return}const pass=$('#registerPassword').value;if(pass!==$('#registerPassword2').value){authStatus('Hasła nie są identyczne.',true);return}const button=e.submitter;button.disabled=true;authStatus('Tworzenie konta…');const {data,error}=await supabaseClient.auth.signUp({email:$('#registerEmail').value.trim(),password:pass,options:{data:{full_name:$('#registerName').value.trim()}}});button.disabled=false;if(error){authStatus(error.message,true);return}if(data.session){await handleAuthSession(data.session)}else{authStatus('Konto utworzone! Sprawdź skrzynkę e-mail i kliknij link potwierdzający, a następnie zaloguj się.');setAuthTab('login')}});
+
+$('#registerForm').addEventListener('submit', async e => {
+  e.preventDefault();
+
+  if (!supabaseClient) {
+    authStatus('Najpierw skonfiguruj Supabase.', true);
+    return;
+  }
+
+  const email = $('#registerEmail').value.trim();
+  const pass = $('#registerPassword').value;
+  const name = $('#registerName').value.trim();
+
+  if (pass !== $('#registerPassword2').value) {
+    authStatus('Hasła nie są identyczne.', true);
+    return;
+  }
+
+  const button = e.submitter;
+  button.disabled = true;
+  authStatus('Tworzenie konta…');
+
+  try {
+    const { data, error } = await supabaseClient.auth.signUp({
+      email,
+      password: pass,
+      options: {
+        data: { full_name: name }
+      }
+    });
+
+    if (error) throw error;
+
+    if (data.session) {
+      await handleAuthSession(data.session);
+    } else {
+      authStatus(
+        'Konto utworzone! Sprawdź pocztę i potwierdź adres e-mail, a następnie się zaloguj.'
+      );
+      setAuthTab('login');
+    }
+  } catch (error) {
+    console.error('REGISTER ERROR:', error);
+    authStatus('Błąd rejestracji: ' + error.message, true);
+  } finally {
+    button.disabled = false;
+  }
+});
+
 $('#forgotPassword').addEventListener('click',async()=>{if(!supabaseClient){authStatus('Najpierw skonfiguruj Supabase.',true);return}const email=$('#loginEmail').value.trim();if(!email){authStatus('Wpisz najpierw swój adres e-mail.',true);return}const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:location.origin});authStatus(error?error.message:'Jeśli konto istnieje, wysłaliśmy instrukcję resetowania hasła.');});
 $('#accountButton').addEventListener('click',async()=>{if(signedInUser&&supabaseClient){if(confirm('Wylogować się z MY FITNESS?')){await supabaseClient.auth.signOut();setAuthTab('login')}}else{authGate.hidden=false}});
 initSupabaseAuth();
